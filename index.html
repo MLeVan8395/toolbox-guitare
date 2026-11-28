@@ -310,7 +310,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 </section>
 
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 109</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 110</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
 <script src="contenu/formes.js"></script>
 <script>
 'use strict';
@@ -434,6 +434,17 @@ function strum(midis,t,gap,up,vel,len){const ac=ctx();if(!ac)return;t=t||ac.curr
 let ACCV=[];
 function track(g,end){ACCV=ACCV.filter(v=>v.end>AC.currentTime);ACCV.push({g,end});}
 function stopAcc(){if(!AC)return;const t=AC.currentTime;ACCV.forEach(v=>{try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.03);}catch(e){}});ACCV=[];}
+// fondamentale tenue (son de pad) : pour entendre la couleur d'un mode par rapport à son point de départ
+function droneNote(m,t,dur){
+  const ac=ctx();if(!ac)return;while(m>40)m-=12;while(m<28)m+=12; // une octave sous la fondamentale de la gamme (entre Mi 1 et Mi 2), doublée à l'octave pour les petits haut-parleurs
+  const out=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.Q.value=.3;
+  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.13,t+.4);out.gain.setValueAtTime(.13,t+Math.max(.45,dur-.25));out.gain.linearRampToValueAtTime(0,t+dur+.1);
+  lp.connect(out);out.connect(MASTER);
+  [[0,-6,'sawtooth',.45],[0,6,'sawtooth',.45],[12,0,'triangle',.35]].forEach(([o8,c,ty,v])=>{const o=ac.createOscillator();o.type=ty;o.frequency.value=440*Math.pow(2,(m+o8-69)/12);o.detune.value=c;
+    const g=ac.createGain();g.gain.value=v;o.connect(g);g.connect(lp);o.start(t);o.stop(t+dur+.15);});
+  track(out,t+dur+.15);
+}
+const isModeChap=ch=>!!ch&&ch.id==='modes'; // modes de la gamme majeure, du mineur mélodique et du mineur harmonique
 function padChord(midis,t,dur){
   const ac=ctx();if(!ac)return;
   const pcs=[...new Set(midis.map(m=>mod(m,12)))],notes=pcs.map(pc=>55+mod(pc-55,12)); // entre Sol 3 et Fa♯ 4
@@ -1160,6 +1171,7 @@ function playShape(){
   if(c.ch.id==='power'){strum(c.notes.map(n=>n.m),t,.012);return;}
   const ms=[...new Set(c.notes.map(n=>n.m))].sort((a,b)=>a-b);
   const seq=ms.concat(ms.slice(0,-1).reverse()),d=.26;
+  if(isModeChap(c.ch)){const r=c.notes.filter(n=>n.l==='1'||n.root).map(n=>n.m);if(r.length)droneNote(Math.min(...r)-12,t,seq.length*d+.4);}
   seq.forEach((m,i)=>pluck(m,t+i*d,.5,.5));
 }
 
@@ -1313,6 +1325,7 @@ const GAMES=[
   // ce jeu s'affiche directement sous le schéma de la gamme ou de l'arpège (forme et tonalité choisies au-dessus)
   opts:()=>{const NXT=()=>opt('gNxt','Après chaque tour',[['same','Même tonalité'],['q','Cycle des quartes'],['c','Un demi-ton plus haut'],['r','Tonalité au hasard']],'same')
       +opt('gAcc','Accompagnement',ACCOPTS,'none')
+      +(isModeChap(CHAPITRES[SH.ch])?'<label class="chk" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="gDrone" checked> Fondamentale tenue</label>':'')
       +'<label class="chk" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="gSnd" checked> Entendre les notes</label>';
     const cid=String((CHAPITRES[SH.ch]||{}).id||''),arp=cid.startsWith('arp'),lv=cid&&CUR.view==='schema'&&CUR.niv?CUR.niv:7;
     // gammes : niveau 1 noires/croches et gamme simple ; niveau 2 + triolets, doubles croches, tierces, brisées par 3 et 4 ; niveau 3 tout
@@ -1380,6 +1393,7 @@ const GAMES=[
         $('gNext').innerHTML=cyc?(f0.arp?'Accord suivant : ':'Tour suivant : ')+'<span class="nx">'+esc(lbl({T:nT}))+'</span>':'';
         drawT(it.T,it.n);staffT(it.T,it.p);},
       step:(it,k,t,dur,r)=>{
+        if(it.p===0&&$('gDrone')&&$('gDrone').checked&&isModeChap(ch)){const T=it.T,rs=T.pl.filter(n=>n.l==='1').map(n=>n.m);if(rs.length)droneNote(Math.min(...rs)-12,t,(T.seq.length+T.pad)*dur);}
         if(accSt!=='none'&&it.p%sub===0){const T=it.T,C=chordOfT(T),N=chordOfT(tour(tours.indexOf(T)+1)),beats=(T.seq.length+T.pad)/sub,kb=it.p/sub,bd=dur*sub;
           if(kb===0){const pd=ACCPAD[accSt];if(pd)(pd==='orgue'?organChord:padChord)(C.pl.map(x=>x.m),t,beats*bd);}
           accomp(accSt,C,N,kb,t,bd,beats);}
