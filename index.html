@@ -310,7 +310,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 </section>
 
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 110</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 111</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
 <script src="contenu/formes.js"></script>
 <script>
 'use strict';
@@ -924,7 +924,7 @@ function chainList(){const ch=CHAPITRES[SH.ch],f0=ch&&ch.formes[SH.f];if(!f0)ret
   if(ch.id==='modes'&&f0.groupe!=='Gammes symétriques'){const P=ch.formes.filter(x=>x.groupe===f0.groupe),i=P.indexOf(f0);return {t:'mode',L:P.slice(i).concat(P.slice(0,i))};}
   return null;}
 function chainOpt(){if(CUR.pgen)return '';const c=chainList();if(!c)return '';
-  return opt('gChain','Enchaînement',c.t==='pos'?[['one','Rester sur cette position'],['chain','Enchaîner les 5 positions']]:[['one','Ce mode seulement'],['chain','Les 7 modes depuis la même tonique']],'one');}
+  return opt('gChain','Enchaînement',c.t==='pos'?[['one','Rester sur cette position'],['chain','Enchaîner les 5 positions']]:[['one','Ce mode seulement'],['chain','Les 7 modes depuis la même tonique'],['deg','Le mode suivant sur le degré suivant']],'one');}
 function curMot(){if(CUR&&CUR.pgen){const v=parsePat(store.get('pat-'+CUR.id,''))||defPat();return 'cust:'+v.map(x=>x-1).join(',');}const e=$('gMot');return e?e.value:'lin';}
 function defPat(){return CUR&&String(CUR.chap).startsWith('arp')?[1,2,3]:[1,2,3,1];}
 function randPat(niv,arp){
@@ -1336,7 +1336,7 @@ const GAMES=[
       return opt('gSub','Valeurs',VALS_LV(lv),2)
         +`<label class="f">Motif (en degrés) <input id="gPat" value="${v.join(' ')}" autocomplete="off" style="font-size:18px;font-weight:700;letter-spacing:.08em"></label>`
         +`<div class="f" style="align-self:end"><button type="button" id="gDice">🎲 Au hasard</button></div>`
-        +(()=>{const c=chainList();return c?opt('gChain','Enchaînement',c.t==='pos'?[['one','Rester sur cette position'],['chain','Enchaîner les 5 positions']]:[['one','Ce mode seulement'],['chain','Les 7 modes depuis la même tonique']],'one'):'';})()
+        +(()=>{const c=chainList();return c?opt('gChain','Enchaînement',c.t==='pos'?[['one','Rester sur cette position'],['chain','Enchaîner les 5 positions']]:[['one','Ce mode seulement'],['chain','Les 7 modes depuis la même tonique'],['deg','Le mode suivant sur le degré suivant']],'one'):'';})()
         +`<p class="meta" style="grid-column:1/-1;flex-basis:100%;margin:0">1 = la note de départ, 2 = la ${arp?'note de l\'arpège':'note de la gamme'} suivante, 3 = celle d'après… (0 = celle d'en dessous). Le motif part de chaque note en montant, puis revient à l'envers en descendant.</p>`+NXT();}
     const VAL=VALS_LV(lv),M=motsOf(CUR,arp,lv);
     return opt('gSub','Valeurs',VAL,CUR.mset==='chr'?2:1)+(cid&&M.length>1?opt('gMot',CUR.mset==='chr'?'Approche':'Motif',M,M[0][0]):'')+chainOpt()+NXT();},
@@ -1344,11 +1344,15 @@ const GAMES=[
     const ch=CHAPITRES[SH.ch],f0=ch.formes[SH.f],f=CUR.enc&&/^[3-6]$/.test(val('gEPos')||'')?stringShape(f0,+val('gEPos')):shapeForPlay(f0,ch),sub=+val('gSub')||1,k0=SH.key,nxt=val('gNxt')||'same',cyc=nxt!=='same';
     const startQ=KEYQ.findIndex(k=>k===KEYS[k0]);
     // enchaînement : les 5 positions de la pentatonique en montant sur le manche, ou les 7 modes sur la même tonique ; la tonalité change après le cycle complet
-    const CHN=val('gChain')==='chain'?chainList():null,NL=CHN?CHN.L.length:1;
+    const GC=val('gChain'),CHN=GC==='chain'||(GC==='deg'&&chainList()&&chainList().t==='mode')?chainList():null,NL=CHN?CHN.L.length:1,DEG=!!CHN&&GC==='deg';
+    // le mode suivant sur le degré suivant : même gamme mère, la tonique monte d'un degré à chaque tour (mineur mélodique de C, puis dorien ♭2 de D…)
+    const STP=[...new Set(f0.notes.map(n=>n[2]))].sort((a,b)=>SEMI[a]-SEMI[b]).map(l=>SEMI[l]);
+    const degKey=(k,d)=>{const L=(k[2]+d)%7,pc=mod(k[1]+STP[d],12),a=mod(pc-NAT[L]+6,12)-6;return Math.abs(a)>1?KEYS.find(x=>x[1]===pc):['CDEFGAB'[L]+(a<0?'♭':a>0?'♯':''),pc,L];};
     let pos=null,pos0=null,flo=0;const tours=[];const EPOS=!!CUR.enc&&(val('gEPos')||'pos')==='pos';
     const tour=n=>{while(tours.length<=n){const tc=tours.length,tn=Math.floor(tc/NL),jj=tc%NL,prevK=tc?tours[tc-1].key:null;
         // tonalité du tour : même tonalité, cycle des quartes, un demi-ton plus haut, ou au hasard (jamais deux fois la même de suite)
-        const key=jj?prevK:nxt==='q'?KEYQ[(startQ+tn)%12]:nxt==='c'?KEYS[(k0+tn)%12]:nxt==='r'?(tn===0?KEYS[k0]:(()=>{let k;do{k=KEYS[Math.floor(Math.random()*12)];}while(k===prevK);return k;})()):KEYS[k0];
+        const key0=jj?tours[tc-jj].key0:nxt==='q'?KEYQ[(startQ+tn)%12]:nxt==='c'?KEYS[(k0+tn)%12]:nxt==='r'?(tn===0?KEYS[k0]:(()=>{let k;do{k=KEYS[Math.floor(Math.random()*12)];}while(k===(tc?tours[tc-1].key0:null));return k;})()):KEYS[k0];
+        const key=DEG&&jj?degKey(key0,jj):key0;
         const fx=CHN?CHN.L[jj]:f0,fp=CHN&&CHN.t==='pos'?fx:CHN?shapeForPlay(fx,ch):f;let pl;
         if(CHN&&CHN.t==='pos'){if(!jj)flo=0;pl=place(fp,key,{floor:flo});if(Math.max(...pl.map(x=>x.fr))>22)pl=place(fp,key,{floor:Math.max(0,flo-12)});flo=Math.min(...pl.map(x=>x.fr))+1;}
         else if(EPOS&&pos!==null){ // enclosures en position : on garde les mêmes cases, en changeant de forme (fondamentale sur une autre corde) si besoin
@@ -1360,7 +1364,7 @@ const GAMES=[
         const M=motifSeq(ascOf(pl),curMot()),seq=M.seq,SK=staffKeyOf(fx,key),bar=4*sub,pad=mod(-seq.length,bar); // un tour se termine à la fin de sa mesure : pas de mesures de silence en plus
         const prev=tours[tours.length-1],b0=prev?prev.b0+(prev.seq.length+prev.pad)/(4*sub):0,i0=prev?prev.i0+prev.R.items.length:0;
         const R=rhythmItems(spellSeq(seq,SK.K),sub,pad,(SK.sig?[SK.nm||SK.K[0],SK.K[1],SK.K[2],SK.sig]:['',0,0,0]),SK.sig,b0,i0);
-        tours.push({key,fx,pl,seq,pad,ext:M.ext,b0,i0,R});}return tours[n];};
+        tours.push({key,key0,fx,pl,seq,pad,ext:M.ext,b0,i0,R});}return tours[n];};
     const getS=i=>{let n=0;while(true){const T=tour(n);if(i<T.i0+T.R.items.length)return T.R.items[i-T.i0];n++;if(n>400)return {bar:1e9,p:34,rest:true,d:1,d12:12,beat:0};}};
     // un élément = une note de la séquence (ou un silence de fin de mesure)
     const item=i=>{let n=0,acc=0;while(n<5000){const T=tour(n),L=T.seq.length+T.pad;if(i<acc+L){const p=i-acc;return {T,p,n:p<T.seq.length?T.seq[p]:null,last:p===T.seq.length+T.pad-1};}acc+=L;n++;}return {T:tour(0),p:0,n:tour(0).seq[0],last:false};};
