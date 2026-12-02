@@ -310,7 +310,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 </section>
 
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 111</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 112</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
 <script src="contenu/formes.js"></script>
 <script>
 'use strict';
@@ -1012,9 +1012,16 @@ function renderShape(){
   const f0=ch.formes[SH.f];
   const scale=!isChord(f0,ch)&&!f0.arp&&ch.id!=='power';
   $('keyWrap').hidden=!!f0.fixe;$('viewWrap').hidden=!scale;
-  {const vs=$('viewSel'),W={'manche-pmin':ch.id==='penta'?'Pentatonique mineure sur tout le manche (5 positions)':'','manche-pmaj':ch.id==='penta'?'Pentatonique majeure sur tout le manche (5 positions)':'','manche-maj':ch.id==='modes'&&CUR.filt==='gmaj'?'La gamme majeure sur tout le manche (7 positions)':'','manche-min':ch.id==='modes'&&CUR.filt==='gmaj'?'La gamme mineure naturelle sur tout le manche (7 positions)':''};
+  {const vs=$('viewSel'),W={'pdiag':ch.id==='penta'&&ch.formes.some(x=>x.diag)?'En diagonale (3 octaves)':'','manche-pmin':ch.id==='penta'?'Pentatonique mineure sur tout le manche (5 positions)':'','manche-pmaj':ch.id==='penta'?'Pentatonique majeure sur tout le manche (5 positions)':'','manche-maj':ch.id==='modes'&&CUR.filt==='gmaj'?'La gamme majeure sur tout le manche (7 positions)':'','manche-min':ch.id==='modes'&&CUR.filt==='gmaj'?'La gamme mineure naturelle sur tout le manche (7 positions)':''};
    Object.entries(W).forEach(([v,t])=>{const o=vs.querySelector(`option[value="${v}"]`);if(t&&!o)vs.insertAdjacentHTML('beforeend',`<option value="${v}">${t}</option>`);if(!t&&o){if(vs.value===v)vs.value='pos';o.remove();}});
-   if(vs.dataset.done!==CUR.id){if(CUR.vsel)vs.value=CUR.vsel;else if(/^manche-/.test(vs.value))vs.value='pos';vs.dataset.done=CUR.id;}}
+   if(vs.dataset.done!==CUR.id){if(CUR.vsel)vs.value=CUR.vsel;else if(/^manche-/.test(vs.value))vs.value='pos';vs.dataset.done=CUR.id;}
+   // pentatoniques : « En diagonale » affiche la diagonale du même type (mineure ou majeure) ; choisir une position dans la liste revient à la vue normale
+   if(ch.id==='penta'){const typ=/majeure/.test(f0.n)||CUR.filt==='pmaj'?'majeure':'mineure',di=ch.formes.findIndex(x=>x.diag&&x.n.includes(typ));
+     const p1=ch.formes.findIndex(x=>x.n.startsWith('Pentatonique '+typ+', position 1'));const go=i=>{SH.f=i;$('shSel').value=String(i);vs.dataset.last=vs.value;return true;};
+     const viewChanged=vs.dataset.last!==undefined&&vs.dataset.last!==vs.value;
+     if(vs.value==='pdiag'&&!f0.diag){if(viewChanged){if(di>=0&&go(di))return renderShape();}else vs.value=vs.dataset.prev||'pos';} // vue diagonale choisie / position choisie dans la liste
+     else if(f0.diag&&vs.value!=='pdiag'){if(viewChanged){if(p1>=0&&go(p1))return renderShape();}else{vs.dataset.prev=vs.value;vs.value='pdiag';}} // autre vue choisie / diagonale choisie dans la liste
+     if(vs.value!=='pdiag')vs.dataset.prev=vs.value;vs.dataset.last=vs.value;}}
   const VS=$('viewSel').value,corde=scale&&VS==='corde',manche=scale&&((ch.id==='penta'&&/^manche-p/.test(VS))||(ch.id==='modes'&&/^manche-(maj|min)$/.test(VS)));
   $('cordeWrap').hidden=!corde;$('etWrap').hidden=!(scale&&!corde&&!manche&&isScaleChap(ch)&&!f0.diag&&!/positions 5/.test(f0.n));
   const f=corde?f0:(scale?shapeForPlay(f0,ch):f0);
