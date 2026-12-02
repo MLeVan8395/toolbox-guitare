@@ -314,7 +314,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 </section>
 
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 114</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 115</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
 <script src="contenu/formes.js"></script>
 <script>
 'use strict';
@@ -616,9 +616,14 @@ function mtTick(){if(!MT.on)return;const ac=ctx(),sig=+$('mtSig').value,eighth=s
 let LEFTY=store.get('main','D')==='G';
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 /* o = {from,to,notes:[{s,fr,txt,root,hl,dim,ring}], x:[cordes muettes], hlString, fingers:{col:num}, compact} */
+// barré : la case la plus grave de l'accord est jouée sur la corde la plus grave et sur au moins une autre corde → un seul doigt couché (index)
+const BARRE_CH=['positions','cordes1234','enrichis','shell','power'];
+function barresOf(notes){const pl=(notes||[]).filter(n=>!n.dim);if(pl.length<3||pl.some(n=>n.fr===0))return [];
+  const mn=Math.min(...pl.map(n=>n.fr)),at=pl.filter(n=>n.fr===mn),low=Math.max(...pl.map(n=>n.s));
+  if(at.length<2||!at.some(n=>n.s===low))return [];return [{fr:mn,s1:Math.min(...at.map(n=>n.s)),s2:low}];}
 function drawBoard(el,o){
   const from=o.from,to=o.to,open=from===0;
-  const FW=o.fw||(to-from>9?48:62),SG=o.sg||(to-from>9?28:30),L=36,R=14,T=18;
+  const FW=o.fw||(to-from>9?48:62),SG=o.sg||(to-from>9?28:30),L=36,R=14,T=o.barre&&barresOf(o.notes).length?32:18;
   const cols=[];for(let f=from;f<=to;f++)cols.push(f);
   const colW=f=>(open&&f===0)?34:FW;
   let xs={},x=L;for(const f of cols){xs[f]=[x,x+colW(f)];x+=colW(f);}
@@ -647,6 +652,10 @@ function drawBoard(el,o){
     svg+=`<text x="${X(cx)}" y="${T+SG*5+20}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--body)" font-weight="${[3,5,7,9,12,15].includes(f)?700:400}">${f===0?'0':f}</text>`;
     if(o.labels&&f===cols[0])o.labels.forEach(L=>{if(!xs[L.a]||!xs[L.b])return;const xa=xs[L.a][0]+4,xb=xs[L.b][1]-4;svg+=`<line x1="${X(xa)}" y1="${T+SG*5+28}" x2="${X(xb)}" y2="${T+SG*5+28}" stroke="var(--accent)" stroke-width="1.5"/><text x="${X((xa+xb)/2)}" y="${T+SG*5+42}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)" font-family="var(--body)">${esc(L.t)}</text>`;});
     if(o.fingers&&o.fingers[f])svg+=`<text x="${X(cx)}" y="${T+SG*5+38}" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="700" font-family="var(--body)">doigt ${o.fingers[f]}</text>`;}
+  // barré : une barre derrière les pastilles, de la corde la plus aiguë à la plus grave barrées par l'index
+  (o.barre?barresOf(o.notes):[]).forEach(b=>{if(!xs[b.fr])return;const cx=X((xs[b.fr][0]+xs[b.fr][1])/2-3),y1=yS(b.s1)-15,y2=yS(b.s2)+15;
+    svg+=`<rect x="${cx-15}" y="${y1}" width="30" height="${y2-y1}" rx="15" fill="var(--accent)" fill-opacity=".28" stroke="var(--accent)" stroke-width="2.4"/>`
+      +`<text x="${cx}" y="${y1-4}" text-anchor="middle" font-size="10" font-weight="800" fill="var(--accent)" font-family="var(--body)">barré</text>`;});
   // pastilles
   (o.notes||[]).forEach((n,i)=>{
     if(n.fr<from||n.fr>to)return;
@@ -1076,7 +1085,7 @@ function renderShape(){
       info=`Tonique : ${keyName(key)}, case ${rn.fr} ${CORDE_DE[rs]}.`+(ch.id.startsWith('arp')&&(to-from)>5&&!/2 octaves/.test(f.n)?' Cette position demande un léger étirement.':'');}
     else info='Accord en position ouverte : il ne se transpose pas.';
   }
-  if(!manche)drawBoard($('shBoard'),{from,to,notes,x:corde?null:f.x,fingers,label:$('shTitle').textContent,focus:Math.round((from+to)/2)});
+  if(!manche)drawBoard($('shBoard'),{from,to,notes,x:corde?null:f.x,fingers,barre:BARRE_CH.includes(ch.id)&&!f.fixe&&!corde,label:$('shTitle').textContent,focus:Math.round((from+to)/2)});
   if(f.diag&&Math.max(...notes.map(n=>n.fr))>20)info+=' Dans cette tonalité, la diagonale monte jusqu\'à la '+Math.max(...notes.map(n=>n.fr))+'e case.';
   $('shInfo').textContent=info;
   // partition de ce qui sera joué (gamme montée et descendue, ou motif choisi ; arpège), intervalles au-dessus des notes
@@ -1120,7 +1129,7 @@ function renderGrid(ch,lbl){
       const c=document.createElement('div');c.className='card';
       c.innerHTML=`<h3>${esc(nm)}</h3><p class="meta" style="margin:0">${esc(/^(mi|la|q6|q5|c4)$/.test(CUR.gfilt)?'':/^Power chord, /.test(f.n)?f.n.slice(13):/^Octave/.test(f.n)?f.n:/ : /.test(f.n)?f.n.split(' : ')[1]:((f.n.match(/\(([^)]*)\)\s*$/)||[,''])[1]))}</p><div class="board${row.classList.contains('four')?' mini':''}"></div><div class="staffwrap"></div><div class="row" style="margin-top:8px"><button type="button" class="primary">▶ Écouter</button></div>`;
       row.appendChild(c);
-      drawBoard(c.querySelector('.board'),{from:Math.max(0,Math.min(...frs)-1),to:Math.max(Math.max(...frs)+1,Math.min(...frs)+4),notes,x:f.x,label:nm});
+      drawBoard(c.querySelector('.board'),{from:Math.max(0,Math.min(...frs)-1),to:Math.max(Math.max(...frs)+1,Math.min(...frs)+4),notes,x:f.x,barre:!f.fixe,label:nm});
       const LS={};f.notes.forEach(n=>LS[n[0]]=n[2]);
       c.querySelector('.staffwrap').innerHTML=chordStaff([{name:nm,notes:chordWritten(notes.map(n=>({...n,l:LS[n.s]||'1'})),key)}],-1);
       c.querySelector('button').onclick=()=>{const ac=ctx();if(ac)strum(notes.map(n=>n.m),ac.currentTime+.05);};});
@@ -1136,7 +1145,7 @@ function renderGrid(ch,lbl){
         const c=document.createElement('div');c.className='card';
         c.innerHTML=`<h3>${esc(nm)}</h3><div class="board"></div><div class="staffwrap"></div><div class="row" style="margin-top:8px"><button type="button" class="primary">▶ Écouter</button></div>`;
         row.appendChild(c);
-        drawBoard(c.querySelector('.board'),{from:Math.max(0,Math.min(...frs)-1),to:Math.max(Math.max(...frs)+1,Math.min(...frs)+4),notes,x:f.x,label:nm});
+        drawBoard(c.querySelector('.board'),{from:Math.max(0,Math.min(...frs)-1),to:Math.max(Math.max(...frs)+1,Math.min(...frs)+4),notes,x:f.x,barre:!f.fixe,label:nm});
         const LS={};f.notes.forEach(n=>LS[n[0]]=n[2]);
         c.querySelector('.staffwrap').innerHTML=chordStaff([{name:nm,notes:chordWritten(notes.map(n=>({...n,l:LS[n.s]})),key)}],-1);
         c.querySelector('button').onclick=()=>{const ac=ctx();if(ac)strum(notes.map(n=>n.m),ac.currentTime+.05);};});});
@@ -2077,7 +2086,7 @@ GAMES.push({id:'grille',titre:'Lecture de grille',
     const lv=+val('gGLv'),niv=+val('gNiv'),per=niv===1?1:+val('gPer'),get=grilleGen(lv,niv,per,val('gArt'),val('gAtt')),pk=val('gPick')==='show',accSt=val('gAcc');
     const board=n=>{const c=n.chord;if(val('gDiag')==='hide'||!c){drawBoard($('gBoard'),{from:0,to:12,notes:[],label:'Manche'});return;}
       const fr=c.pl.map(x=>x.fr),mn=Math.min(...fr),mx=Math.max(...fr);
-      drawBoard($('gBoard'),{from:c.f.fixe?0:Math.max(0,mn-1),to:c.f.fixe?Math.max(4,mx+1):Math.max(mx+1,mn+4),notes:c.pl.map(x=>({s:x.s,fr:x.fr,m:x.m,root:x.l==='1',txt:c.f.fixe?'':x.l,hollow:c.f.fixe&&x.fr===0})),x:c.f.x,label:c.name});};
+      drawBoard($('gBoard'),{from:c.f.fixe?0:Math.max(0,mn-1),to:c.f.fixe?Math.max(4,mx+1):Math.max(mx+1,mn+4),notes:c.pl.map(x=>({s:x.s,fr:x.fr,m:x.m,root:x.l==='1',txt:c.f.fixe?'':x.l,hollow:c.f.fixe&&x.fr===0})),x:c.f.x,barre:!c.f.fixe,label:c.name});};
     // accompagnement : un objet accord par changement d'accord, pour la basse et la batterie
     let accN=0;const accOf=c=>c.acc||(c.acc={idx:accN++,key:keyOf(c.name.match(/^[A-G][♭♯]?/)[0]),name:c.name,pl:c.pl});
     const nextChord=n=>{for(let j=n.i+1;j<n.i+64;j++){const x=get(j);if(x.chord!==n.chord)return x.chord;}return n.chord;};
