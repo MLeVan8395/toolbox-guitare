@@ -113,6 +113,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 .beats i.on.first{background:var(--root);border-color:var(--root)}
 .gamebar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px}
 .tempo .seg button{padding:6px 12px}
+.angl{border-collapse:collapse;margin:12px 0 2px;font-size:clamp(1rem,4.2vw,1.35rem);font-weight:700;width:100%;max-width:560px;table-layout:fixed}.angl th{font-size:.72rem;font-weight:600;color:var(--muted);text-align:left;padding:6px 6px 6px 0;width:4.6em}.angl td{padding:6px 2px;text-align:center;border:1px solid var(--line,#3a4150)}.angl tr:last-child td{color:var(--accent,#f08a5d)}
 .qr{margin-top:12px}.qr svg{width:min(240px,70vw);height:auto;background:#fff;border-radius:10px;padding:6px;display:block}.qr .lbl{display:block;margin-top:4px;font-size:.85rem;color:var(--muted)}
 .bpm{font-variant-numeric:tabular-nums;font-weight:700;min-width:5.5em;display:inline-block}
 .prose p{max-width:68ch}
@@ -217,7 +218,10 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
     <div class="row">
       <label class="chk"><input type="checkbox" id="ntNat"> Notes naturelles seulement (sans altération : ni ♯ ni ♭)</label>
       <label class="chk"><input type="checkbox" id="ntHide"> Cacher les noms (touche pour révéler)</label>
+      <label class="chk"><input type="checkbox" id="ntAng"> Notation anglo-saxonne (C, D, E…)</label>
     </div>
+    <table class="angl" aria-label="Correspondance entre le solfège et la notation anglo-saxonne"><tr><th>Solfège</th><td>Do</td><td>Ré</td><td>Mi</td><td>Fa</td><td>Sol</td><td>La</td><td>Si</td></tr><tr><th>Anglo-<br>saxon</th><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>A</td><td>B</td></tr></table>
+    <p class="meta" style="margin:4px 0 10px">Les altérations ne changent pas : Fa♯ = F♯, Si♭ = B♭. La notation anglo-saxonne sert surtout à écrire les accords (C, Am, G7…).</p>
     <div class="board" id="ntBoard"></div>
     <div class="meta">Cordes de haut en bas : Mi aigu, Si, Sol, Ré, La, Mi grave. Les altérations sont écrites avec leurs deux noms (Fa♯ / Sol♭).</div>
   </div>
@@ -310,7 +314,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 </section>
 
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 112</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 113</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
 <script src="contenu/formes.js"></script>
 <script>
 'use strict';
@@ -1189,10 +1193,11 @@ function renderTons(){ // la corde de La : notes naturelles, avec « 1 ton » ou
     onTap:n=>pluck(n.m)});
 }
 function renderNotes(){renderTons();
-  const nat=$('ntNat').checked,hide=$('ntHide').checked,notes=[];
+  const nat=$('ntNat').checked,hide=$('ntHide').checked,ang=$('ntAng').checked,notes=[];
+  const EN=['C','C♯ / D♭','D','D♯ / E♭','E','F','F♯ / G♭','G','G♯ / A♭','A','A♯ / B♭','B'];
   for(let s=1;s<=6;s++)for(let fr=0;fr<=12;fr++){const pc=mod(TUN[s]+fr,12);if(nat&&!NAT.includes(pc))continue;
-    const two=PC2[pc].split(' / ');
-    notes.push({s,fr,m:TUN[s]+fr,root:false,txt:hide?'':two[0],txt2:hide||two.length<2?'':two[1],full:PC2[pc],hollow:!NAT.includes(pc)});}
+    const two=(ang?EN:PC2)[pc].split(' / ');
+    notes.push({s,fr,m:TUN[s]+fr,root:false,txt:hide?'':two[0],txt2:hide||two.length<2?'':two[1],full:PC2[pc]+' = '+EN[pc],hollow:!NAT.includes(pc)});}
   drawBoard($('ntBoard'),{from:0,to:12,notes,fw:58,sg:30,label:'Toutes les notes du manche',
     onTap:n=>{pluck(n.m);showTip(n.full+' — case '+n.fr+' '+CORDE_DE[n.s]);}});
 }
@@ -2353,7 +2358,7 @@ function start(){
   $('bpmPlus').onclick=()=>{BPMV=Math.min(240,BPMV+5);store.set('bpm',BPMV);showTempo();};
   $('gGo').onclick=()=>{if(RUN.on){stopGame();return;}try{startGame(GAMES[GI].make());}catch(e){console.error(e);$('gInfo').textContent='Impossible de démarrer ce jeu.';stopGame();}};
   // toutes les notes
-  $('ntNat').onchange=renderNotes;$('ntHide').onchange=renderNotes;
+  $('ntNat').onchange=renderNotes;$('ntHide').onchange=renderNotes;$('ntAng').onchange=renderNotes;
   // en-tête
   $('hD').onclick=()=>setHand(false);$('hG').onclick=()=>setHand(true);$('hD').setAttribute('aria-pressed',!LEFTY);$('hG').setAttribute('aria-pressed',LEFTY);
   $('theme').onclick=()=>{const l=document.documentElement.getAttribute('data-theme')==='light';document.documentElement.setAttribute('data-theme',l?'dark':'light');store.set('theme',l?'dark':'light');setThemeBtn();};
