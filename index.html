@@ -114,6 +114,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 .gamebar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px}
 .tempo .seg button{padding:6px 12px}
 .angl{border-collapse:collapse;margin:12px 0 2px;font-size:clamp(1rem,4.2vw,1.35rem);font-weight:700;width:100%;max-width:560px;table-layout:fixed}.angl th{font-size:.72rem;font-weight:600;color:var(--muted);text-align:left;padding:6px 6px 6px 0;width:4.6em}.angl td{padding:6px 2px;text-align:center;border:1px solid var(--line,#3a4150)}.angl tr:last-child td{color:var(--accent,#f08a5d)}
+.cx-item{border:1px solid var(--line,#3a4150);border-radius:12px;padding:10px 12px;margin:8px 0}.cx-item h4{margin:0 0 2px;font-size:1rem}.cx-item .meta{margin:2px 0}.cx-item .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}.cx-item input[type=number]{width:5.2em}.cx-ok{color:#5fcf80;font-weight:800}.cx-bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-left:6px}
 .qr{margin-top:12px}.qr svg{width:min(240px,70vw);height:auto;background:#fff;border-radius:10px;padding:6px;display:block}.qr .lbl{display:block;margin-top:4px;font-size:.85rem;color:var(--muted)}
 .bpm{font-variant-numeric:tabular-nums;font-weight:700;min-width:5.5em;display:inline-block}
 .prose p{max-width:68ch}
@@ -195,6 +196,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
       <label class="f" style="flex-direction:row;align-items:center;gap:8px">Croches <select id="gFeel"><option value="0">Droites</option><option value="1">Swing (ternaires)</option></select></label>
       <label class="chk"><input type="checkbox" id="gClic24"> Clic sur 2 et 4</label>
       <button type="button" class="primary" id="gGo">▶ Démarrer</button>
+      <button type="button" id="gSave" title="Retrouver cet exercice et ses réglages dans le Carnet">⭐ Enregistrer</button><span class="meta" id="gSaveMsg"></span>
     </div>
     <div class="stage">
       <div><div class="lab" id="gLab"></div><div class="now wait" id="gNow" aria-live="polite">Prêt ?</div></div>
@@ -232,6 +234,20 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
     <p class="meta" style="margin:0 0 10px">Exemple sur la corde de La : La (à vide), Si (case 2), Do (case 3), Ré (case 5), Mi (case 7), Fa (case 8), Sol (case 10), La (case 12). Les cases entre deux portent un dièse ou un bémol (La♯ = Si♭).</p>
     <div class="board" id="ntTons"></div>
   </div>
+</section>
+
+<section class="panel" id="p-carnet" aria-labelledby="h-carnet">
+  <h2 id="h-carnet">⭐ Mon carnet</h2>
+  <p class="lead">Ta progression est enregistrée <b>uniquement sur cet appareil</b>, dans ce navigateur : pas de compte, rien n'est envoyé ni conservé ailleurs. Si tu vides les données du navigateur, le carnet s'efface : pense à l'exporter de temps en temps.</p>
+  <div class="card" style="margin-bottom:14px"><h3 style="margin-top:0">Mes exercices</h3>
+    <p class="meta" style="margin-top:0">Dans un exercice au métronome, touche <b>⭐ Enregistrer</b> : il arrive ici avec ses réglages (tonalité, tempo, motif, doigté…). Fixe-toi un tempo à atteindre.</p>
+    <div id="cxList"></div></div>
+  <div class="card" style="margin-bottom:14px"><h3 style="margin-top:0">Mon travail</h3>
+    <p class="meta" style="margin-top:0">Chaque exercice joué au moins 20 secondes au métronome est noté automatiquement : date, temps de travail et tempo.</p>
+    <div id="cxStats"></div><div id="cxJournal"></div></div>
+  <div class="card"><h3 style="margin-top:0">Sauvegarder ou changer d'appareil</h3>
+    <div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" id="cxExport">⬇ Exporter mon carnet</button><label class="f" style="flex-direction:row;align-items:center;gap:8px"><span>⬆ Importer</span><input type="file" id="cxImport" accept=".json,application/json"></label><button type="button" id="cxClear">🗑 Tout effacer</button><span class="meta" id="cxMsg"></span></div>
+    <p class="meta">L'export est un petit fichier à garder ou à montrer à ton professeur ; l'import le recharge sur un autre téléphone ou ordinateur (il s'ajoute à ce qui existe déjà).</p></div>
 </section>
 
 <section class="panel" id="p-partager" aria-labelledby="h-share">
@@ -314,7 +330,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 </section>
 
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 115</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 116</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
 <script src="contenu/formes.js"></script>
 <script>
 'use strict';
@@ -1231,6 +1247,7 @@ function at(t,fn){const ms=Math.max(0,(t-AC.currentTime)*1000);RUN.tos.push(setT
 function setBeats(n,on){const b=$('gBeats');if(b.children.length!==n){b.innerHTML='';for(let i=0;i<n;i++){const e=document.createElement('i');if(i===0)e.className='first';b.appendChild(e);}}
   [...b.children].forEach((e,i)=>e.classList.toggle('on',i===on));}
 function stopGame(){
+  if(RUN.on)cxLog();
   RUN.on=false;stopAcc();clearInterval(RUN.timer);RUN.tos.forEach(clearTimeout);RUN.tos=[];
   $('gGo').textContent='▶ Démarrer';$('gGo').className='primary';setBeats(4,-1);
   if(RUN.g&&RUN.g.stop)RUN.g.stop();
@@ -1240,7 +1257,7 @@ function stopGame(){
    show(item,next,t), reveal(item,t) (facultatif, à revealFrac de la durée), step(item,k,t) à chaque subdivision. */
 function startGame(g){
   const ac=ctx();if(!ac){$('gInfo').textContent='Le son n\'est pas disponible sur cet appareil.';return;}
-  stopGame();RUN.on=true;RUN.g=g;try{document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}$('gGo').textContent='■ Arrêter';$('gGo').className='stop';
+  stopGame();RUN.on=true;RUN.g=g;RUN.t0=Date.now();RUN.snap=cxSnap();try{document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}$('gGo').textContent='■ Arrêter';$('gGo').className='stop';
   const sub=g.sub||1,bpb=4,count=bpb*sub;
   let i=0,item=g.items(0),nextItem=g.items(1),left=g.len(item),k=0,step=0;
   RUN.next=ac.currentTime+.15;
@@ -2220,6 +2237,7 @@ const MENU=[
    {id:'enc-dim7',g:'Arpèges avec enclosures',st:'dim7',niv:4,enc:true,t:'dim7 avec enclosures',view:'schema',chap:'arp-dim7',filt:'nodiag'}]},
  {id:'accordeur',t:'Accordeur',items:[{id:'guitare',t:'Accordeur',view:'accordeur'}]},
  {id:'metronome',t:'Métronome',items:[{id:'tempo',t:'Métronome',view:'metronome'}]},
+ {id:'carnet',t:'⭐ Carnet',items:[{id:'progression',t:'Mon carnet',view:'carnet'}]},
  {id:'partager',t:'📤 Partager',items:[{id:'lien',t:'Partager',view:'partager'}]}
 ];
 // ==== Parcours en 7 niveaux : chaque niveau réunit accords, gammes et arpèges, les révisions des niveaux précédents et les jeux ====
@@ -2271,7 +2289,7 @@ const LT={gammes:[null,'Gamme majeure et pentatonique mineure','Mineure naturell
   arpeges:[null,'Majeur et mineur sur une octave','Arpège 7','Majeur et mineur en position complète','Arpèges à 4 sons','Sur 3 octaves en diagonale (3 et 4 sons)','Arpèges issus du mineur mélodique','Les motifs et le générateur','Enclosures','Arpèges degré par degré']};
 let CURTAB=null;
 let CUR={},EMB=false; // EMB : le jeu au métronome est affiché sous le schéma (gammes, modes, arpèges)
-const PANELS=['schemas','jeux','notes','presentation','mains','accordeur','metronome','partager'];
+const PANELS=['schemas','jeux','notes','presentation','mains','accordeur','metronome','partager','carnet'];
 function findRoute(h){
   for(const tab of MENU){if(h===tab.id)return [tab,tab.items[0]];for(const it of tab.items)if(h===tab.id+'-'+it.id)return [tab,it];}
   return null;
@@ -2308,8 +2326,10 @@ function route(){
   if(it.view==='notes')renderNotes();
   if(it.view!=='accordeur')tunerStop();
   if(it.view==='metronome')mtInit();else mtStop();
-  if(it.view==='partager')renderShare();else LASTPAGE={h:tab.id+'-'+it.id,t:tab.t+(it.niv?' · niveau '+it.niv:'')+' · '+(it.st||it.t)};
+  if(it.view==='carnet')renderCarnet();
+  if(it.view==='partager'||it.view==='carnet'){if(it.view==='partager')renderShare();}else LASTPAGE={h:tab.id+'-'+it.id,t:tab.t+(it.niv?' · niveau '+it.niv:'')+' · '+(it.st||it.t)};
   if(PENDING)hzApply(it);
+  if(RESTORE)cxApply(it);
   window.scrollTo(0,0);
 }
 // ---- Partager : lien de l'appli, lien de la dernière page consultée, QR codes (comme la Groovebox) ----
@@ -2328,6 +2348,72 @@ document.addEventListener('click',e=>{const id=e.target&&e.target.id;
   if(id==='cpApp')copyLink(APP_URL,$('shAppMsg'));
   if(id==='shPage')shareOrCopy({title:'Boîte à outils guitare',text:'À travailler : '+(LASTPAGE?LASTPAGE.t:''),url:pageURL()},$('shPageMsg'));
   if(id==='cpPage')copyLink(pageURL(),$('shPageMsg'));});
+// ---- Carnet : progression enregistrée seulement sur cet appareil (localStorage), sans compte ----
+const CX={get(k){try{return JSON.parse(localStorage.getItem('bag-cx-'+k)||'[]');}catch(e){return [];}},set(k,v){try{localStorage.setItem('bag-cx-'+k,JSON.stringify(v));}catch(e){}}};
+let RESTORE=null;
+const SCH_SEL=['shSel','keySel','viewSel','etSel','cordeSel','qualSel','bassSel'];
+function cxSnap(){if(!CUR||!CURTAB)return null;
+  const g={},sch={},txt=[];
+  document.querySelectorAll('#gOpts select, #gOpts input[type=checkbox], #gFeel, #gClic24').forEach(e=>{if(!e.id)return;g[e.id]=e.type==='checkbox'?(e.checked?'1':''):e.value;});
+  if(CUR.view==='schema')SCH_SEL.forEach(id=>{const e=$(id);if(e&&!e.closest('[hidden]')&&e.options.length){sch[id]=e.value;if(id==='shSel'||id==='keySel')txt.push(e.options[e.selectedIndex].text);}});
+  document.querySelectorAll('#gOpts select').forEach(e=>{if(e.closest('[hidden]')||!e.options.length)return;const t=e.options[e.selectedIndex].text;if(t.length<40&&!/^Aucun/.test(t))txt.push(t);});
+  const pat=$('gPat')?$('gPat').value:'';if(pat)txt.push('Motif '+pat);
+  const t=CURTAB.t+(CUR.niv?' · niveau '+CUR.niv:'')+' · '+(CUR.st||CUR.t);
+  return {h:CURTAB.id+'-'+CUR.id,t,sum:txt.join(' · '),g,sch,pat,ch:SH.ch,bpm:BPMV};}
+const cxSig=x=>x.h+'|'+x.sum;
+function cxLog(){const sn=RUN.snap,sec=Math.round((Date.now()-(RUN.t0||Date.now()))/1000);if(!sn||sec<20)return;
+  const J=CX.get('journal');J.push({d:new Date().toISOString(),h:sn.h,t:sn.t,sum:sn.sum,bpm:BPMV,s:sec});while(J.length>2000)J.shift();CX.set('journal',J);}
+function cxSave(){const sn=cxSnap();if(!sn)return;const L=CX.get('exos'),sig=cxSig(sn),old=L.find(x=>cxSig(x)===sig);
+  if(old){old.bpm=sn.bpm;old.g=sn.g;old.sch=sn.sch;}else L.unshift({...sn,id:Date.now().toString(36),goal:''});CX.set('exos',L);
+  $('gSaveMsg').textContent=old?'Déjà dans ton carnet (réglages mis à jour).':'Enregistré dans ton carnet ⭐';setTimeout(()=>{if($('gSaveMsg'))$('gSaveMsg').textContent='';},3500);}
+function cxStart(x){Object.entries(x.g||{}).forEach(([k,v])=>{if(k.startsWith('g')&&!['gFeel','gClic24'].includes(k))store.set('g-'+k,v);});
+  if(x.pat&&x.h)store.set('pat-'+x.h.split('-').slice(1).join('-'),x.pat);
+  BPMV=Math.max(40,Math.min(240,+x.bpm||BPMV));store.set('bpm',BPMV);showTempo();
+  RESTORE=x;if(location.hash==='#'+x.h)route();else location.hash=x.h;}
+function cxApply(it){const x=RESTORE;RESTORE=null;if(!x||CURTAB.id+'-'+it.id!==x.h)return;
+  if(x.sch&&Object.keys(x.sch).length){if(x.ch!=null&&CHAPITRES[x.ch])SH.ch=x.ch;
+    if(x.sch.keySel!=null){SH.key=+x.sch.keySel;store.set('key',x.sch.keySel);}
+    if(x.sch.shSel!=null)SH.f=+x.sch.shSel;fillShapes();
+    SCH_SEL.forEach(id=>{const e=$(id);if(e&&x.sch[id]!=null&&[...e.options].some(o=>o.value===x.sch[id]))e.value=x.sch[id];});
+    SH.f=+$('shSel').value;renderShape();renderGame();}
+  ['gFeel','gClic24'].forEach(id=>{const e=$(id);if(!e||x.g[id]==null)return;if(e.type==='checkbox')e.checked=!!x.g[id];else e.value=x.g[id];e.dispatchEvent(new Event('change',{bubbles:true}));});
+  document.querySelectorAll('#gOpts input[type=checkbox]').forEach(e=>{if(x.g[e.id]!=null)e.checked=!!x.g[e.id];});
+  setTimeout(()=>{const b=$('gGo');if(b&&!RUN.on){try{b.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}},300);}
+const cxDate=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+const cxMin=s=>s<60?s+' s':Math.round(s/60)+' min';
+function renderCarnet(){const E=CX.get('exos'),J=CX.get('journal');
+  const best=sig=>{const r=J.filter(j=>j.h+'|'+j.sum===sig);return r.length?Math.max(...r.map(j=>j.bpm)):null;};
+  $('cxList').innerHTML=E.length?E.map(x=>{const b=best(cxSig(x)),ok=x.goal&&b&&b>=+x.goal;
+    return `<div class="cx-item" data-id="${x.id}"><h4>${esc(x.t)}</h4><p class="meta">${esc(x.sum)}</p>
+      <p class="meta">Tempo enregistré : ${x.bpm} · meilleur tempo joué : ${b?b:'—'}${ok?' <span class="cx-ok">✓ objectif atteint</span>':''}</p>
+      <div class="row"><button type="button" class="primary" data-a="go">▶ Reprendre</button><label class="meta">Objectif <input type="number" min="40" max="240" step="2" value="${esc(String(x.goal||''))}" data-a="goal"> à la noire</label><button type="button" class="ghost" data-a="del" aria-label="Retirer du carnet">🗑</button></div></div>`;}).join('')
+    :'<p class="meta">Aucun exercice enregistré pour l\'instant.</p>';
+  // statistiques : 7 derniers jours
+  const now=Date.now(),wk=J.filter(j=>now-new Date(j.d)<7*864e5),days=new Set(wk.map(j=>j.d.slice(0,10)));
+  $('cxStats').innerHTML=J.length?`<p><b>Cette semaine :</b> ${cxMin(wk.reduce((a,j)=>a+j.s,0))} de travail, ${days.size} jour${days.size>1?'s':''} sur 7.</p>`:'';
+  const G={};J.forEach(j=>{const k=j.h+'|'+j.sum;(G[k]=G[k]||{t:j.t,sum:j.sum,h:j.h,r:[]}).r.push(j);});
+  const rows=Object.values(G).sort((a,b)=>b.r[b.r.length-1].d.localeCompare(a.r[a.r.length-1].d)).slice(0,40);
+  $('cxJournal').innerHTML=rows.length?rows.map(g=>{const r=g.r,f=r[0],l=r[r.length-1],bst=Math.max(...r.map(j=>j.bpm)),tot=r.reduce((a,j)=>a+j.s,0);
+    return `<div class="cx-item"><h4>${esc(g.t)}</h4><p class="meta">${esc(g.sum)}</p>
+      <p class="meta">${r.length} séance${r.length>1?'s':''} · ${cxMin(tot)} · dernière le ${cxDate(l.d)}</p>
+      <p class="meta">Tempo : ${f.bpm}${r.length>1?' → '+l.bpm:''} (meilleur ${bst})<span class="cx-bar" style="width:${Math.round(Math.min(160,bst/2))}px"></span></p></div>`;}).join('')
+    :'<p class="meta">Rien pour l\'instant : lance un exercice au métronome, il sera noté ici.</p>';}
+document.addEventListener('click',e=>{const t=e.target;if(!t)return;
+  if(t.id==='gSave')cxSave();
+  const it=t.closest&&t.closest('#cxList .cx-item');
+  if(it&&t.dataset.a){const L=CX.get('exos'),x=L.find(y=>y.id===it.dataset.id);if(!x)return;
+    if(t.dataset.a==='go')cxStart(x);
+    if(t.dataset.a==='del'){CX.set('exos',L.filter(y=>y!==x));renderCarnet();}}
+  if(t.id==='cxExport'){const data={app:'boite-outils-guitare',v:1,date:new Date().toISOString(),exos:CX.get('exos'),journal:CX.get('journal')};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='carnet-guitare-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();$('cxMsg').textContent='Carnet exporté.';}
+  if(t.id==='cxClear'){if(t.dataset.sure){CX.set('exos',[]);CX.set('journal',[]);delete t.dataset.sure;t.textContent='🗑 Tout effacer';$('cxMsg').textContent='Carnet effacé.';renderCarnet();}
+    else{t.dataset.sure='1';t.textContent='Confirmer l\'effacement ?';setTimeout(()=>{delete t.dataset.sure;t.textContent='🗑 Tout effacer';},4000);}}});
+document.addEventListener('change',e=>{const t=e.target;if(!t)return;
+  if(t.dataset&&t.dataset.a==='goal'){const it=t.closest('.cx-item'),L=CX.get('exos'),x=L.find(y=>y.id===it.dataset.id);if(x){x.goal=t.value;CX.set('exos',L);renderCarnet();}}
+  if(t.id==='cxImport'&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='boite-outils-guitare')throw 0;
+      const E=CX.get('exos'),sigs=new Set(E.map(cxSig));(d.exos||[]).forEach(x=>{if(!sigs.has(cxSig(x)))E.push(x);});CX.set('exos',E);
+      const J=CX.get('journal'),ks=new Set(J.map(j=>j.d+j.h));(d.journal||[]).forEach(j=>{if(!ks.has(j.d+j.h))J.push(j);});J.sort((a,b)=>a.d.localeCompare(b.d));CX.set('journal',J);
+      $('cxMsg').textContent='Carnet importé.';renderCarnet();}catch(err){$('cxMsg').textContent='Ce fichier n\'est pas un carnet de la Boîte à outils guitare.';}t.value='';};r.readAsText(t.files[0]);}});
 function setHand(g){LEFTY=g;store.set('main',g?'G':'D');$('hD').setAttribute('aria-pressed',!g);$('hG').setAttribute('aria-pressed',g);if(CUR.view==='schema')renderShape();if(CUR.view==='notes')renderNotes();if(CUR.view==='game'&&!RUN.on)preview();}
 function setThemeBtn(){const l=document.documentElement.getAttribute('data-theme')==='light';$('theme').textContent=l?'☾ Sombre':'☀ Clair';}
 
