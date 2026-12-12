@@ -258,6 +258,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
     <div class="qr" id="qrApp"></div></div>
   <div class="card"><h3 style="margin-top:0">Partager une page</h3>
     <p class="lead">Le lien ouvre directement la dernière page que tu as consultée : <b id="shPageNm"></b>. Pratique pour donner un exercice précis à travailler à la maison.</p>
+    <label class="chk" id="shSetWrap"><input type="checkbox" id="shSet" checked> Avec les réglages : <span class="meta" id="shSetSum"></span></label>
     <div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="primary" id="shPage">📤 Envoyer le lien de la page</button><button type="button" id="cpPage">Copier le lien</button><span class="meta" id="shPageMsg"></span></div>
     <div class="qr" id="qrPage"></div></div>
 </section>
@@ -330,7 +331,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 </section>
 
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 116</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 117</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
 <script src="contenu/formes.js"></script>
 <script>
 'use strict';
@@ -2295,7 +2296,9 @@ function findRoute(h){
   return null;
 }
 function route(){
-  const h=location.hash.slice(1);
+  let h=location.hash.slice(1);const qi=h.indexOf('?x=');
+  if(qi>=0){try{const x=cxDec(h.slice(qi+3));x.h=h.slice(0,qi);cxPre(x);RESTORE=x;}catch(e){}h=h.slice(0,qi);try{history.replaceState(null,'','#'+h);}catch(e){}}
+  if(CUR&&!['partager','carnet'].includes(CUR.view)&&(CUR.view==='schema'||CUR.view==='game')){const sn=cxSnap();if(sn)LASTSNAP=sn;}
   const r=findRoute(h)||findRoute(store.get('route','presentation'))||[MENU[0],MENU[0].items[0]];
   const [tab,it]=r;CURTAB=tab;store.set('route',tab.id+'-'+it.id);
   if(RUN.on)stopGame();
@@ -2313,7 +2316,7 @@ function route(){
   const FILTS={majmin:f=>f.acc===''||f.acc==='m',quatre:f=>!(f.acc===''||f.acc==='m'),
     g1:f=>['Gamme majeure','Pentatonique mineure'].includes(f.n),g2:f=>!['Gamme majeure','Pentatonique mineure'].includes(f.n),diag:f=>!!f.diag,
     oct:f=>f.groupe==='Une octave',oct65:f=>f.groupe==='Une octave'&&/corde [65]$/.test(f.n),full:f=>f.groupe==='Position complète'||!!f.diag,nodiag:f=>!f.diag,
-    gmaj:f=>f.groupe==='Modes de la gamme majeure',gmm:f=>f.groupe==='Modes du mineur mélodique',gmh:f=>f.groupe==='Modes du mineur harmonique',gsym:f=>f.groupe==='Gammes symétriques',pmin:f=>/^Pentatonique mineure(, position \d \(| en diagonale)/.test(f.n),pmaj:f=>/^Pentatonique majeure(, position \d \(| en diagonale)/.test(f.n),pcomp:f=>f.groupe==='Position complète',tmaj1:f=>f.groupe==='Une octave'&&f.acc==='',tmin1:f=>f.groupe==='Une octave'&&f.acc==='m',tmajp:f=>f.groupe==='Position complète'&&f.acc==='',tminp:f=>f.groupe==='Position complète'&&f.acc==='m',tmajd:f=>!!f.diag&&f.acc==='',tmind:f=>!!f.diag&&f.acc==='m',pent5:f=>/^Pentatonique \S+, position \d \(/.test(f.n)};
+    gmaj:f=>f.groupe==='Modes de la gamme majeure',gmm:f=>f.groupe==='Modes du mineur mélodique',gmh:f=>f.groupe==='Modes du mineur harmonique',gsym:f=>f.groupe==='Gammes symétriques',pmin:f=>/^Pentatonique mineure(, position \d \(| en diagonale)/.test(f.n),pmaj:f=>/^Pentatonique majeure(, position \d \(| en diagonale)/.test(f.n),pcomp:f=>f.groupe==='Position complète',tmaj1:f=>f.groupe==='Une octave'&&f.acc==='',tmin1:f=>f.groupe==='Une octave'&&f.acc==='m',tmajp:f=>f.groupe==='Position complète'&&f.acc==='',tminp:f=>f.groupe==='Position complète'&&f.acc==='m',tmajd:f=>!!f.diag&&f.acc==='',tmind:f=>!!f.diag&&f.acc==='m',pent5:f=>/^Pentatonique \S+(, position \d \(| en diagonale)/.test(f.n)};
   Object.assign(VIEW,{filt:FILTS[it.filt]||null,grps:it.grps||null,grid:it.grid||null,gridIntro:it.intro||'',niv:it.niv||0,gmode:it.gmode||'',gridFilt:{c6:f=>/corde 6/.test(f.groupe),c5:f=>/corde 5/.test(f.groupe),pw:f=>/^Power/.test(f.n),oct:f=>/^Octave/.test(f.n),majmin:f=>f.acc===''||f.acc==='m',quatre:f=>!(f.acc===''||f.acc==='m'),q6:f=>!(f.acc===''||f.acc==='m')&&/corde 6/.test(f.n),q5:f=>!(f.acc===''||f.acc==='m')&&/corde 5/.test(f.n),c4:()=>true,mi:f=>/Mi/.test(f.groupe||''),la:f=>/La/.test(f.groupe||'')}[it.gfilt]||(()=>true)});
   const panel=it.view==='schema'?'schemas':it.view==='game'?'jeux':it.view;
   PANELS.forEach(p=>$('p-'+p).classList.toggle('on',p===panel));
@@ -2340,9 +2343,15 @@ async function drawQR(el,url,label){el.innerHTML='';try{const q=(await loadQR())
 async function shareOrCopy(data,msgEl){try{if(navigator.share){await navigator.share(data);return;}}catch(e){if(e.name==='AbortError')return;}
   try{await navigator.clipboard.writeText(data.url);msgEl.textContent='Lien copié : colle-le dans un message ou un mail.';}catch(e){msgEl.textContent=data.url;}}
 async function copyLink(url,msgEl){try{await navigator.clipboard.writeText(url);msgEl.textContent='Lien copié.';}catch(e){msgEl.textContent=url;}}
-const pageURL=()=>APP_URL+'#'+(LASTPAGE?LASTPAGE.h:'presentation');
-function renderShare(){$('shAppMsg').textContent='';$('shPageMsg').textContent='';drawQR($('qrApp'),APP_URL,'Ouvrir la Boîte à outils guitare');
+// lien avec réglages : #page?x=… (réglages encodés dans le lien, rien n'est stocké ailleurs)
+const cxEnc=x=>{const o={g:x.g,sch:x.sch,pat:x.pat||'',ch:x.ch,bpm:x.bpm};return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const cxDec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+const exoURL=x=>APP_URL+'#'+x.h+'?x='+cxEnc(x);
+let LASTSNAP=null;
+const pageURL=()=>{const h=LASTPAGE?LASTPAGE.h:'presentation';return $('shSet')&&$('shSet').checked&&LASTSNAP&&LASTSNAP.h===h?exoURL(LASTSNAP):APP_URL+'#'+h;};
+function renderShare(){$('shAppMsg').textContent='';$('shPageMsg').textContent='';{const ok=LASTSNAP&&LASTPAGE&&LASTSNAP.h===LASTPAGE.h&&(Object.keys(LASTSNAP.g||{}).length||Object.keys(LASTSNAP.sch||{}).length);$('shSetWrap').hidden=!ok;if(ok)$('shSetSum').textContent=LASTSNAP.sum+(LASTSNAP.sum?' · ':'')+LASTSNAP.bpm+' à la noire';}drawQR($('qrApp'),APP_URL,'Ouvrir la Boîte à outils guitare');
   $('shPageNm').textContent=LASTPAGE?LASTPAGE.t:'la présentation';drawQR($('qrPage'),pageURL(),'Ouvrir cette page');}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='shSet'&&LASTPAGE)drawQR($('qrPage'),pageURL(),'Ouvrir cette page');});
 document.addEventListener('click',e=>{const id=e.target&&e.target.id;
   if(id==='shApp')shareOrCopy({title:'Boîte à outils guitare',text:'La Boîte à outils guitare : gammes, accords, arpèges, jeux au métronome, accordeur.',url:APP_URL},$('shAppMsg'));
   if(id==='cpApp')copyLink(APP_URL,$('shAppMsg'));
@@ -2366,9 +2375,10 @@ function cxLog(){const sn=RUN.snap,sec=Math.round((Date.now()-(RUN.t0||Date.now(
 function cxSave(){const sn=cxSnap();if(!sn)return;const L=CX.get('exos'),sig=cxSig(sn),old=L.find(x=>cxSig(x)===sig);
   if(old){old.bpm=sn.bpm;old.g=sn.g;old.sch=sn.sch;}else L.unshift({...sn,id:Date.now().toString(36),goal:''});CX.set('exos',L);
   $('gSaveMsg').textContent=old?'Déjà dans ton carnet (réglages mis à jour).':'Enregistré dans ton carnet ⭐';setTimeout(()=>{if($('gSaveMsg'))$('gSaveMsg').textContent='';},3500);}
-function cxStart(x){Object.entries(x.g||{}).forEach(([k,v])=>{if(k.startsWith('g')&&!['gFeel','gClic24'].includes(k))store.set('g-'+k,v);});
+function cxPre(x){Object.entries(x.g||{}).forEach(([k,v])=>{if(k.startsWith('g')&&!['gFeel','gClic24'].includes(k))store.set('g-'+k,v);});
   if(x.pat&&x.h)store.set('pat-'+x.h.split('-').slice(1).join('-'),x.pat);
-  BPMV=Math.max(40,Math.min(240,+x.bpm||BPMV));store.set('bpm',BPMV);showTempo();
+  BPMV=Math.max(40,Math.min(240,+x.bpm||BPMV));store.set('bpm',BPMV);showTempo();}
+function cxStart(x){cxPre(x);
   RESTORE=x;if(location.hash==='#'+x.h)route();else location.hash=x.h;}
 function cxApply(it){const x=RESTORE;RESTORE=null;if(!x||CURTAB.id+'-'+it.id!==x.h)return;
   if(x.sch&&Object.keys(x.sch).length){if(x.ch!=null&&CHAPITRES[x.ch])SH.ch=x.ch;
@@ -2386,7 +2396,7 @@ function renderCarnet(){const E=CX.get('exos'),J=CX.get('journal');
   $('cxList').innerHTML=E.length?E.map(x=>{const b=best(cxSig(x)),ok=x.goal&&b&&b>=+x.goal;
     return `<div class="cx-item" data-id="${x.id}"><h4>${esc(x.t)}</h4><p class="meta">${esc(x.sum)}</p>
       <p class="meta">Tempo enregistré : ${x.bpm} · meilleur tempo joué : ${b?b:'—'}${ok?' <span class="cx-ok">✓ objectif atteint</span>':''}</p>
-      <div class="row"><button type="button" class="primary" data-a="go">▶ Reprendre</button><label class="meta">Objectif <input type="number" min="40" max="240" step="2" value="${esc(String(x.goal||''))}" data-a="goal"> à la noire</label><button type="button" class="ghost" data-a="del" aria-label="Retirer du carnet">🗑</button></div></div>`;}).join('')
+      <div class="row"><button type="button" class="primary" data-a="go">▶ Reprendre</button><label class="meta">Objectif <input type="number" min="40" max="240" step="2" value="${esc(String(x.goal||''))}" data-a="goal"> à la noire</label><button type="button" data-a="share">📤 Partager</button><button type="button" class="ghost" data-a="del" aria-label="Retirer du carnet">🗑</button></div><p class="meta" data-a="msg"></p></div>`;}).join('')
     :'<p class="meta">Aucun exercice enregistré pour l\'instant.</p>';
   // statistiques : 7 derniers jours
   const now=Date.now(),wk=J.filter(j=>now-new Date(j.d)<7*864e5),days=new Set(wk.map(j=>j.d.slice(0,10)));
@@ -2403,6 +2413,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t)return;
   const it=t.closest&&t.closest('#cxList .cx-item');
   if(it&&t.dataset.a){const L=CX.get('exos'),x=L.find(y=>y.id===it.dataset.id);if(!x)return;
     if(t.dataset.a==='go')cxStart(x);
+    if(t.dataset.a==='share')shareOrCopy({title:'Boîte à outils guitare',text:'À travailler : '+x.t+(x.goal?' (objectif '+x.goal+' à la noire)':''),url:exoURL(x)},it.querySelector('[data-a=msg]'));
     if(t.dataset.a==='del'){CX.set('exos',L.filter(y=>y!==x));renderCarnet();}}
   if(t.id==='cxExport'){const data={app:'boite-outils-guitare',v:1,date:new Date().toISOString(),exos:CX.get('exos'),journal:CX.get('journal')};
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='carnet-guitare-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();$('cxMsg').textContent='Carnet exporté.';}
