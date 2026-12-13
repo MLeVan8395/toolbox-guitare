@@ -114,7 +114,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 .gamebar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px}
 .tempo .seg button{padding:6px 12px}
 .angl{border-collapse:collapse;margin:12px 0 2px;font-size:clamp(1rem,4.2vw,1.35rem);font-weight:700;width:100%;max-width:560px;table-layout:fixed}.angl th{font-size:.72rem;font-weight:600;color:var(--muted);text-align:left;padding:6px 6px 6px 0;width:4.6em}.angl td{padding:6px 2px;text-align:center;border:1px solid var(--line,#3a4150)}.angl tr:last-child td{color:var(--accent,#f08a5d)}
-.cx-item{border:1px solid var(--line,#3a4150);border-radius:12px;padding:10px 12px;margin:8px 0}.cx-item h4{margin:0 0 2px;font-size:1rem}.cx-item .meta{margin:2px 0}.cx-item .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}.cx-item input[type=number]{width:5.2em}.cx-ok{color:#5fcf80;font-weight:800}.cx-bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-left:6px}
+.cx-item{border:1px solid var(--line,#3a4150);border-radius:12px;padding:10px 12px;margin:8px 0}.cx-item h4{margin:0 0 2px;font-size:1rem}.cx-item .meta{margin:2px 0}.cx-item .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}.cx-item input[type=number]{width:5.2em}.cx-ok{color:#5fcf80;font-weight:800}.cx-go{color:inherit;text-decoration:none}.cx-go:hover,.cx-go:focus{color:var(--accent);text-decoration:underline}.cx-bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-left:6px}
 .qr{margin-top:12px}.qr svg{width:min(240px,70vw);height:auto;background:#fff;border-radius:10px;padding:6px;display:block}.qr .lbl{display:block;margin-top:4px;font-size:.85rem;color:var(--muted)}
 .bpm{font-variant-numeric:tabular-nums;font-weight:700;min-width:5.5em;display:inline-block}
 .prose p{max-width:68ch}
@@ -331,7 +331,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 </section>
 
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 117</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 118</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
 <script src="contenu/formes.js"></script>
 <script>
 'use strict';
@@ -2371,7 +2371,7 @@ function cxSnap(){if(!CUR||!CURTAB)return null;
   return {h:CURTAB.id+'-'+CUR.id,t,sum:txt.join(' · '),g,sch,pat,ch:SH.ch,bpm:BPMV};}
 const cxSig=x=>x.h+'|'+x.sum;
 function cxLog(){const sn=RUN.snap,sec=Math.round((Date.now()-(RUN.t0||Date.now()))/1000);if(!sn||sec<20)return;
-  const J=CX.get('journal');J.push({d:new Date().toISOString(),h:sn.h,t:sn.t,sum:sn.sum,bpm:BPMV,s:sec});while(J.length>2000)J.shift();CX.set('journal',J);}
+  const J=CX.get('journal');J.push({d:new Date().toISOString(),h:sn.h,t:sn.t,sum:sn.sum,bpm:BPMV,s:sec,g:sn.g,sch:sn.sch,pat:sn.pat,ch:sn.ch});while(J.length>2000)J.shift();CX.set('journal',J);}
 function cxSave(){const sn=cxSnap();if(!sn)return;const L=CX.get('exos'),sig=cxSig(sn),old=L.find(x=>cxSig(x)===sig);
   if(old){old.bpm=sn.bpm;old.g=sn.g;old.sch=sn.sch;}else L.unshift({...sn,id:Date.now().toString(36),goal:''});CX.set('exos',L);
   $('gSaveMsg').textContent=old?'Déjà dans ton carnet (réglages mis à jour).':'Enregistré dans ton carnet ⭐';setTimeout(()=>{if($('gSaveMsg'))$('gSaveMsg').textContent='';},3500);}
@@ -2394,7 +2394,7 @@ const cxMin=s=>s<60?s+' s':Math.round(s/60)+' min';
 function renderCarnet(){const E=CX.get('exos'),J=CX.get('journal');
   const best=sig=>{const r=J.filter(j=>j.h+'|'+j.sum===sig);return r.length?Math.max(...r.map(j=>j.bpm)):null;};
   $('cxList').innerHTML=E.length?E.map(x=>{const b=best(cxSig(x)),ok=x.goal&&b&&b>=+x.goal;
-    return `<div class="cx-item" data-id="${x.id}"><h4>${esc(x.t)}</h4><p class="meta">${esc(x.sum)}</p>
+    return `<div class="cx-item" data-id="${x.id}"><h4><a href="#${esc(x.h)}" data-a="go" class="cx-go">${esc(x.t)} ›</a></h4><p class="meta">${esc(x.sum)}</p>
       <p class="meta">Tempo enregistré : ${x.bpm} · meilleur tempo joué : ${b?b:'—'}${ok?' <span class="cx-ok">✓ objectif atteint</span>':''}</p>
       <div class="row"><button type="button" class="primary" data-a="go">▶ Reprendre</button><label class="meta">Objectif <input type="number" min="40" max="240" step="2" value="${esc(String(x.goal||''))}" data-a="goal"> à la noire</label><button type="button" data-a="share">📤 Partager</button><button type="button" class="ghost" data-a="del" aria-label="Retirer du carnet">🗑</button></div><p class="meta" data-a="msg"></p></div>`;}).join('')
     :'<p class="meta">Aucun exercice enregistré pour l\'instant.</p>';
@@ -2402,16 +2402,21 @@ function renderCarnet(){const E=CX.get('exos'),J=CX.get('journal');
   const now=Date.now(),wk=J.filter(j=>now-new Date(j.d)<7*864e5),days=new Set(wk.map(j=>j.d.slice(0,10)));
   $('cxStats').innerHTML=J.length?`<p><b>Cette semaine :</b> ${cxMin(wk.reduce((a,j)=>a+j.s,0))} de travail, ${days.size} jour${days.size>1?'s':''} sur 7.</p>`:'';
   const G={};J.forEach(j=>{const k=j.h+'|'+j.sum;(G[k]=G[k]||{t:j.t,sum:j.sum,h:j.h,r:[]}).r.push(j);});
-  const rows=Object.values(G).sort((a,b)=>b.r[b.r.length-1].d.localeCompare(a.r[a.r.length-1].d)).slice(0,40);
+  CXROWS=null;const rows=Object.values(G).sort((a,b)=>b.r[b.r.length-1].d.localeCompare(a.r[a.r.length-1].d)).slice(0,40);
   $('cxJournal').innerHTML=rows.length?rows.map(g=>{const r=g.r,f=r[0],l=r[r.length-1],bst=Math.max(...r.map(j=>j.bpm)),tot=r.reduce((a,j)=>a+j.s,0);
-    return `<div class="cx-item"><h4>${esc(g.t)}</h4><p class="meta">${esc(g.sum)}</p>
+    return `<div class="cx-item cx-j" data-k="${esc(g.h+'|'+g.sum)}"><h4><a href="#${esc(g.h)}" data-a="replay" class="cx-go">${esc(g.t)} ›</a></h4><p class="meta">${esc(g.sum)}</p>
       <p class="meta">${r.length} séance${r.length>1?'s':''} · ${cxMin(tot)} · dernière le ${cxDate(l.d)}</p>
-      <p class="meta">Tempo : ${f.bpm}${r.length>1?' → '+l.bpm:''} (meilleur ${bst})<span class="cx-bar" style="width:${Math.round(Math.min(160,bst/2))}px"></span></p></div>`;}).join('')
+      <p class="meta">Tempo : ${f.bpm}${r.length>1?' → '+l.bpm:''} (meilleur ${bst})<span class="cx-bar" style="width:${Math.round(Math.min(160,bst/2))}px"></span></p>
+      <div class="row"><button type="button" class="primary" data-a="replay">▶ Rejouer</button></div></div>`;}).join('')
     :'<p class="meta">Rien pour l\'instant : lance un exercice au métronome, il sera noté ici.</p>';}
-document.addEventListener('click',e=>{const t=e.target;if(!t)return;
+let CXROWS=null;
+document.addEventListener('click',e=>{const t0=e.target;if(!t0)return;const t=t0.closest&&t0.closest('[data-a]')||t0;
   if(t.id==='gSave')cxSave();
+  // journal : rejouer avec les derniers réglages utilisés (au dernier tempo joué)
+  const jr=t.dataset&&t.dataset.a==='replay'&&t.closest('.cx-j');
+  if(jr){e.preventDefault();const k=jr.dataset.k,r=CX.get('journal').filter(j=>j.h+'|'+j.sum===k),l=r[r.length-1];if(l)cxStart({h:l.h,g:l.g||{},sch:l.sch||{},pat:l.pat||'',ch:l.ch,bpm:l.bpm});return;}
   const it=t.closest&&t.closest('#cxList .cx-item');
-  if(it&&t.dataset.a){const L=CX.get('exos'),x=L.find(y=>y.id===it.dataset.id);if(!x)return;
+  if(it&&t.dataset.a){if(t.tagName==='A')e.preventDefault();const L=CX.get('exos'),x=L.find(y=>y.id===it.dataset.id);if(!x)return;
     if(t.dataset.a==='go')cxStart(x);
     if(t.dataset.a==='share')shareOrCopy({title:'Boîte à outils guitare',text:'À travailler : '+x.t+(x.goal?' (objectif '+x.goal+' à la noire)':''),url:exoURL(x)},it.querySelector('[data-a=msg]'));
     if(t.dataset.a==='del'){CX.set('exos',L.filter(y=>y!==x));renderCarnet();}}
