@@ -331,7 +331,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 </section>
 
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 118</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 119</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
 <script src="contenu/formes.js"></script>
 <script>
 'use strict';
@@ -1341,6 +1341,7 @@ function noteGame(make){ // jeu « une note à trouver sur une corde »
     revealSound:(it,t)=>{if(+val('gRev')>=0&&$('gSnd')&&$('gSnd').checked){const fr=fretsOf(it.s,it.pc).find(f=>f>0)||0;pluck(TUN[it.s]+fr,t,.5,1.2);}}
   };
 }
+const DPERMS=(()=>{const o=[],f=(a,r)=>{if(!r.length){o.push(a);return;}r.forEach((x,i)=>f(a.concat(x),r.filter((_,j)=>j!==i)));};f([],[1,2,3,4]);return o;})();
 const SND='<label class="chk" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="gSnd" checked> Entendre la note à la réponse</label>';
 const GAMES=[
  {id:'quartes',titre:'Cycle des quartes sur une corde',
@@ -1442,6 +1443,32 @@ const GAMES=[
           accomp(accSt,C,N,kb,t,bd,beats);}
         if(!(it.n&&$('gSnd').checked))return;if(SWING&&sub===2){const a=swingArt((r>>1)%4,r%2,dur*2);pluck(it.n.m,t,a.vel,a.len);}else pluck(it.n.m,t,.5,Math.max(.2,dur*1.6));}};
   }},
+ {id:'delie',titre:'Délié chromatique',
+  desc:'Exercice de délié de la main gauche (si tu es droitier) : un doigt par case, les quatre doigts dans l\'ordre de la combinaison (1 2 3 4, 1 2 4 3, 1 3 2 4… les 24 combinaisons), sur chaque corde. Touche 🎲 Générer un délié pour qu\'un exercice te soit proposé, ou choisis toi-même. Joue au métronome en privilégiant la qualité du son et de l\'articulation plutôt que la vitesse.',
+  opts:()=>{const P=DPERMS.map((p,i)=>[String(i),p.join(' ')]);
+    return `<div style="flex-basis:100%;grid-column:1/-1"><button type="button" class="primary" id="gDGen">🎲 Générer un délié</button><div id="gDMsg" class="meta" style="margin-top:8px;font-size:1rem">${store.get('delie-msg','')}</div></div>`
+      +opt('gDCmb','Combinaison',[['r','Au hasard à chaque tour']].concat(P),'0')
+      +opt('gDZone','Zone du manche',[['1','Grandes cases (case 1)'],['5','Milieu du manche (case 5)'],['9','Petites cases (case 9)'],['12','Tout en haut (case 12)']],'5')
+      +opt('gDStr','Cordes',[['all','Les 6 cordes, du grave vers l\'aigu'],['ar','Les 6 cordes, aller et retour'],['g','Cordes graves (6, 5, 4)'],['a','Cordes aiguës (3, 2, 1)'],['1','Une seule corde (Mi grave)']],'all')
+      +opt('gDMove','Position',[['fixe','Mêmes cases sur chaque corde'],['up','Une case plus haut à chaque corde']],'fixe')
+      +opt('gSub','Valeurs',[[1,'Noires'],[2,'Croches'],[3,'Triolets'],[4,'Doubles croches']],2)
+      +'<label class="chk" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="gSnd" checked> Entendre les notes</label>';},
+  make:()=>{const sub=+val('gSub')||2,base=+val('gDZone')||5,cm=val('gDCmb')||'0',mv=val('gDMove')==='up';
+    const ST={all:[6,5,4,3,2,1],ar:[6,5,4,3,2,1,2,3,4,5,6],g:[6,5,4],a:[3,2,1],'1':[6]}[val('gDStr')]||[6,5,4,3,2,1];
+    const SL=[0,0,1,1,2,3,3,4,4,5,5,6]; // écriture en dièses
+    const tours=[];const tour=n=>{while(tours.length<=n){const k=tours.length,ci=cm==='r'?Math.floor(Math.random()*24):+cm,c=DPERMS[ci];
+        const seq=[];ST.forEach((st,j)=>{const b=base+(mv?(j<6?j:10-j):0);c.forEach(d=>{const fr=b+d-1,m=TUN[st]+fr;seq.push({s:st,fr,m,d,w:writtenOf(m,SL[mod(m,12)])});});});
+        tours.push({k,c,seq});}return tours[n];};
+    const item=i=>{let n=0,acc=0;for(;;){const T=tour(n);if(i<acc+T.seq.length)return {T,p:i-acc,n:T.seq[i-acc]};acc+=T.seq.length;n++;}};
+    const draw=(T,cur)=>{const fs=T.seq.map(x=>x.fr);drawBoard($('gBoard'),{from:Math.max(0,Math.min(...fs)-1),to:Math.max(...fs)+1,label:'Délié',
+      notes:[...new Map(T.seq.map(x=>[x.s+':'+x.fr,x])).values()].map(x=>({s:x.s,fr:x.fr,m:x.m,txt:String(x.d),ring:cur&&cur.s===x.s&&cur.fr===x.fr,dim:cur&&!(cur.s===x.s&&cur.fr===x.fr)}))});
+      $('gStaff').hidden=false;$('gStaff').innerHTML=seqStaff(T.seq.map(x=>x.w),{cur:cur?T.seq.indexOf(cur):-1,labels:false,group:4,perLine:innerWidth<700?8:16,aria:'Partition du délié'});};
+    const zn=base<=1?'grandes cases':base>=9?'petites cases':'milieu du manche';
+    return {sub,items:item,len:()=>1,label:it=>'combinaison '+it.T.c.join(' '),
+      prepare:it=>draw(it.T,null),
+      show:(it,nx)=>{$('gLab').textContent='Doigts';$('gNow').className='now cur';$('gNow').textContent=it.T.c.join(' ');$('gWhere').textContent='À partir de la case '+base+' ('+zn+')';
+        $('gNext').innerHTML=cm==='r'?'Combinaison suivante : <span class="nx">'+tour(it.T.k+1).c.join(' ')+'</span>':'';draw(it.T,it.n);},
+      step:(it,k,t,dur)=>{if(it.n&&$('gSnd')&&$('gSnd').checked)pluck(it.n.m,t,.5,Math.max(.18,dur*1.4));}};}},
  {id:'accords',titre:'Enchaînements d\'accords',
   desc:'Un même type d\'accord, enchaîné en cycle des quartes (C, F, B♭, E♭…) ou au hasard. Choisis la position (corde de Mi, corde de La, groupe de cordes, renversement) ou laisse l\'appli prendre à chaque fois la plus proche de la précédente.',
   opts:()=>{
@@ -2168,12 +2195,23 @@ let GI=0;
 function renderGame(){renderGame0();h2();}
 function renderGame0(){
   const g=GAMES[GI];NEXTWORD=['accords','generateur','grille'].includes(g.id)?'Accord suivant':'Note suivante';if(!EMB)$('gTitle').textContent=CUR.t||g.titre;$('gCardT').hidden=!EMB;$('gCardT').textContent='Jouer au métronome';$('gDesc').textContent=EMB?g.desc:(CUR.desc||g.desc);$('gOpts').innerHTML=g.opts();
-  $('gStaff').hidden=!['lecture','grille','gamme','quartes','accords','generateur'].includes(g.id);$('gStaff').innerHTML='';$('gCircle').hidden=true;
+  $('gStaff').hidden=!['lecture','grille','gamme','quartes','accords','generateur','delie'].includes(g.id);$('gStaff').innerHTML='';$('gCircle').hidden=true;
   $('gCard').classList.toggle('hz',g.id==='hasard');
   if(g.after)g.after();
   $('gOpts').querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{store.set('g-'+s.id,s.value);if(RUN.on)stopGame();if(s.id==='gFam'||s.id==='gGrp'){renderGame();return;}preview();}));
   $('gInfo').textContent='';preview();
 }
+// délié : « Générer un délié » propose un exercice (combinaison, zone, cordes, valeurs, tempo)
+document.addEventListener('click',e=>{if(!(e.target&&e.target.id==='gDGen'))return;const R=a=>a[Math.floor(Math.random()*a.length)];
+  const ci=Math.floor(Math.random()*24),z=R(['1','5','5','9','12']),st=R(['all','all','ar','g','a']),mv=R(['fixe','fixe','up']),sub=R(['1','2','2','3','4']);
+  const bpm=({1:R([72,80,88]),2:R([60,66,72]),3:R([52,60,66]),4:R([50,56,60])})[sub];
+  const ZN={1:'grandes cases, près du sillet : les doigts s\'écartent',5:'milieu du manche',9:'petites cases : garde les doigts bien serrés',12:'tout en haut du manche : des cases étroites, le pouce suit la main'}[z];
+  const STN={all:'les 6 cordes, du Mi grave au Mi aigu',ar:'les 6 cordes, aller et retour',g:'les cordes graves (6, 5, 4) : appuie franchement',a:'les cordes aiguës (3, 2, 1) : un toucher plus léger'}[st];
+  const VN={1:'noires',2:'croches',3:'triolets',4:'doubles croches'}[sub];
+  [['gDCmb',String(ci)],['gDZone',z],['gDStr',st],['gDMove',mv],['gSub',sub]].forEach(([k,v])=>store.set('g-'+k,v));
+  BPMV=bpm;store.set('bpm',BPMV);showTempo();
+  store.set('delie-msg',`<b>Exercice proposé : doigts ${DPERMS[ci].join(' ')}</b>, à partir de la case ${z} (${ZN}), sur ${STN}${mv==='up'?', en montant d\'une case à chaque corde':''}, en ${VN} à ${bpm} à la noire. Qualité du son et articulation d\'abord ; quand c'est propre trois fois de suite, monte de 4 au métronome.`);
+  if(RUN.on)stopGame();renderGame();});
 // changer de motif met à jour la partition sous le schéma
 document.addEventListener('change',e=>{if(e.target&&(e.target.id==='gMot'||e.target.id==='gSub')&&!RUN.on&&EMB)renderShape();});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='gPat'&&CUR&&CUR.pgen){const v=parsePat(e.target.value);e.target.style.color=v?'':'var(--root)';if(v){store.set('pat-'+CUR.id,v.join(' '));if(!RUN.on)renderShape();}}});
@@ -2191,7 +2229,7 @@ function showTempo(){document.querySelectorAll('.tempo [data-t]').forEach(b=>b.s
 const JEU_TRIADES='Triades : monter les renversements';
 const MENU=[
  {id:'presentation',t:'Présentation',items:[{id:'accueil',t:'Présentation',view:'presentation'}]},
- {id:'manche',t:'Manche',items:[{id:'notes',t:'Toutes les notes',view:'notes'},{id:'mains',t:'Les mains',view:'mains'},
+ {id:'manche',t:'Manche',items:[{id:'notes',t:'Toutes les notes',view:'notes'},{id:'mains',t:'Les mains',view:'mains'},{id:'delie',t:'Délié chromatique',view:'game',game:'delie'},
    {id:'quartes',t:'Cycle des quartes sur une corde',view:'game',game:'quartes'}]},
  {id:'gammes',t:'Gammes',items:[
    {id:'premieres',niv:1,t:'Premières gammes',view:'schema',chap:'gammes'},
