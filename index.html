@@ -331,7 +331,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 </section>
 
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 119</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 120</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
 <script src="contenu/formes.js"></script>
 <script>
 'use strict';
@@ -634,7 +634,8 @@ let LEFTY=store.get('main','D')==='G';
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 /* o = {from,to,notes:[{s,fr,txt,root,hl,dim,ring}], x:[cordes muettes], hlString, fingers:{col:num}, compact} */
 // barré : la case la plus grave de l'accord est jouée sur la corde la plus grave et sur au moins une autre corde → un seul doigt couché (index)
-const BARRE_CH=['positions','cordes1234','enrichis','shell','power'];
+const BARRE_CH=['positions','cordes1234','enrichis','power']; // pas de barré sur les shells jazz
+(()=>{const c=CHAPITRES.find(x=>x.id==='shell');if(c)c.formes.forEach(f=>f.noBarre=true);})();
 function barresOf(notes){const pl=(notes||[]).filter(n=>!n.dim);if(pl.length<3||pl.some(n=>n.fr===0))return [];
   const mn=Math.min(...pl.map(n=>n.fr)),at=pl.filter(n=>n.fr===mn),low=Math.max(...pl.map(n=>n.s));
   if(at.length<2||!at.some(n=>n.s===low))return [];return [{fr:mn,s1:Math.min(...at.map(n=>n.s)),s2:low}];}
@@ -1146,7 +1147,7 @@ function renderGrid(ch,lbl){
       const c=document.createElement('div');c.className='card';
       c.innerHTML=`<h3>${esc(nm)}</h3><p class="meta" style="margin:0">${esc(/^(mi|la|q6|q5|c4)$/.test(CUR.gfilt)?'':/^Power chord, /.test(f.n)?f.n.slice(13):/^Octave/.test(f.n)?f.n:/ : /.test(f.n)?f.n.split(' : ')[1]:((f.n.match(/\(([^)]*)\)\s*$/)||[,''])[1]))}</p><div class="board${row.classList.contains('four')?' mini':''}"></div><div class="staffwrap"></div><div class="row" style="margin-top:8px"><button type="button" class="primary">▶ Écouter</button></div>`;
       row.appendChild(c);
-      drawBoard(c.querySelector('.board'),{from:Math.max(0,Math.min(...frs)-1),to:Math.max(Math.max(...frs)+1,Math.min(...frs)+4),notes,x:f.x,barre:!f.fixe,label:nm});
+      drawBoard(c.querySelector('.board'),{from:Math.max(0,Math.min(...frs)-1),to:Math.max(Math.max(...frs)+1,Math.min(...frs)+4),notes,x:f.x,barre:!f.fixe&&!f.noBarre,label:nm});
       const LS={};f.notes.forEach(n=>LS[n[0]]=n[2]);
       c.querySelector('.staffwrap').innerHTML=chordStaff([{name:nm,notes:chordWritten(notes.map(n=>({...n,l:LS[n.s]||'1'})),key)}],-1);
       c.querySelector('button').onclick=()=>{const ac=ctx();if(ac)strum(notes.map(n=>n.m),ac.currentTime+.05);};});
@@ -1162,7 +1163,7 @@ function renderGrid(ch,lbl){
         const c=document.createElement('div');c.className='card';
         c.innerHTML=`<h3>${esc(nm)}</h3><div class="board"></div><div class="staffwrap"></div><div class="row" style="margin-top:8px"><button type="button" class="primary">▶ Écouter</button></div>`;
         row.appendChild(c);
-        drawBoard(c.querySelector('.board'),{from:Math.max(0,Math.min(...frs)-1),to:Math.max(Math.max(...frs)+1,Math.min(...frs)+4),notes,x:f.x,barre:!f.fixe,label:nm});
+        drawBoard(c.querySelector('.board'),{from:Math.max(0,Math.min(...frs)-1),to:Math.max(Math.max(...frs)+1,Math.min(...frs)+4),notes,x:f.x,barre:!f.fixe&&!f.noBarre,label:nm});
         const LS={};f.notes.forEach(n=>LS[n[0]]=n[2]);
         c.querySelector('.staffwrap').innerHTML=chordStaff([{name:nm,notes:chordWritten(notes.map(n=>({...n,l:LS[n.s]})),key)}],-1);
         c.querySelector('button').onclick=()=>{const ac=ctx();if(ac)strum(notes.map(n=>n.m),ac.currentTime+.05);};});});
@@ -2131,7 +2132,7 @@ GAMES.push({id:'grille',titre:'Lecture de grille',
     const lv=+val('gGLv'),niv=+val('gNiv'),per=niv===1?1:+val('gPer'),get=grilleGen(lv,niv,per,val('gArt'),val('gAtt')),pk=val('gPick')==='show',accSt=val('gAcc');
     const board=n=>{const c=n.chord;if(val('gDiag')==='hide'||!c){drawBoard($('gBoard'),{from:0,to:12,notes:[],label:'Manche'});return;}
       const fr=c.pl.map(x=>x.fr),mn=Math.min(...fr),mx=Math.max(...fr);
-      drawBoard($('gBoard'),{from:c.f.fixe?0:Math.max(0,mn-1),to:c.f.fixe?Math.max(4,mx+1):Math.max(mx+1,mn+4),notes:c.pl.map(x=>({s:x.s,fr:x.fr,m:x.m,root:x.l==='1',txt:c.f.fixe?'':x.l,hollow:c.f.fixe&&x.fr===0})),x:c.f.x,barre:!c.f.fixe,label:c.name});};
+      drawBoard($('gBoard'),{from:c.f.fixe?0:Math.max(0,mn-1),to:c.f.fixe?Math.max(4,mx+1):Math.max(mx+1,mn+4),notes:c.pl.map(x=>({s:x.s,fr:x.fr,m:x.m,root:x.l==='1',txt:c.f.fixe?'':x.l,hollow:c.f.fixe&&x.fr===0})),x:c.f.x,barre:!c.f.fixe&&!c.f.noBarre,label:c.name});};
     // accompagnement : un objet accord par changement d'accord, pour la basse et la batterie
     let accN=0;const accOf=c=>c.acc||(c.acc={idx:accN++,key:keyOf(c.name.match(/^[A-G][♭♯]?/)[0]),name:c.name,pl:c.pl});
     const nextChord=n=>{for(let j=n.i+1;j<n.i+64;j++){const x=get(j);if(x.chord!==n.chord)return x.chord;}return n.chord;};
