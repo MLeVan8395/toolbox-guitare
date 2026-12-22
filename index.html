@@ -331,7 +331,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 </section>
 
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 120</span><br><span style="font-size:12px">Sons : guitare et basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Boîte à outils guitare · <span id="appver">version 122</span><br><span style="font-size:12px">Sons : guitare jazz calculée pour l'appli · basse <a href="https://www.karoryfer.com/karoryfer-samples" target="_blank" rel="noopener">Karoryfer Samples</a> (CC BY 3.0) · batterie Virtuosity Drums et contrebasse <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2</a> (CC0)</span></footer>
 <script src="contenu/formes.js"></script>
 <script>
 'use strict';
@@ -404,7 +404,7 @@ const chordName=(k,acc)=>k[0]+(acc||'');
 // ===================== Son : corde pincée (Karplus-Strong), métronome =====================
 let AC=null,MASTER=null;
 function ctx(){
-  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=.75;const lim=AC.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.15;MASTER.connect(lim);lim.connect(AC.destination);}catch(e){return null;}}
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=.75;const lim=AC.createDynamicsCompressor();lim.threshold.value=-5;lim.knee.value=3;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.15;MASTER.connect(lim);lim.connect(AC.destination);}catch(e){return null;}}
   if(AC.state==='suspended')AC.resume();
   loadGuitar();
   return AC;
@@ -419,25 +419,32 @@ function loadGuitar(){
   DR_FILES.forEach(n=>loadBuf('sons/batterie/'+n+'.mp3',b=>DR[n]=b));
   CB_FILES.forEach(m=>loadBuf('sons/contrebasse/'+m+'.mp3',b=>CB[m]=b));
   EB_FILES.forEach(m=>loadBuf('sons/basse/'+m+'.mp3',b=>EB[m]=b));
-  GT_FILES.forEach(n=>loadBuf('sons/guitare/'+n+'.mp3',b=>GTS[noteMidi(n)]=b));
 }
-// Guitare électrique en son clair (Karoryfer, CC BY 3.0, via tonejs-instruments) pour les accords ; les gammes et arpèges gardent le synthé doux
-const GT_FILES=['E2','Fs2','A2','C3','Ds3','Fs3','A3','C4','Ds4','Fs4','A4','C5','Ds5','Fs5','A5','C6'],GTS={};
-function noteMidi(n){const L={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]],sh=n[1]==='s'?1:0;return 12*(+n.slice(1+sh)+1)+L+sh;}
+// Guitare jazz en son clair, calculée (sons/guitare-jazz/generer.py : corde reconstruite harmonique par harmonique, aucun enregistrement).
+// Une note tous les 2 demi-tons, du Mi grave (40) à la case 24 du Mi aigu (88), chargée dès l'ouverture pour être prête au premier son.
+const GTS={};
+(function(){if(!/^https?:$/.test(location.protocol))return;const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)return;const oc=new O(1,1,44100);
+  for(let m=40;m<=88;m+=2)fetch('sons/guitare-jazz/'+m+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,ko)=>oc.decodeAudioData(b,ok,ko))).then(b=>{
+    // début réel de la note (l'encodage MP3 ajoute un petit silence, différent selon les navigateurs)
+    const d=b.getChannelData(0);let k=0;while(k<d.length&&Math.abs(d[k])<.004)k++;GTS[m]={b,o:Math.max(0,k/b.sampleRate-.002)};}).catch(()=>{});
+})();
+// une note de guitare, sans couper les précédentes (accords, main droite)
 function gtPluck(m,t,vel,dur){const ac=ctx();if(!ac)return;t=t||ac.currentTime;vel=vel||.5;dur=dur||2;
   let best=null;for(const k in GTS){const d=Math.abs(k-m);if(d<=3&&(best===null||d<Math.abs(best-m)))best=+k;}
-  if(best===null)return pluck(m,t,vel,dur,true);
-  const s=ac.createBufferSource();s.buffer=GTS[best];s.playbackRate.value=Math.pow(2,(m-best)/12);
-  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;lp.Q.value=.5;
-  const g=ac.createGain(),pk=vel*1.5*(Math.abs(t-ACC_T)<4?1.5:1);g.gain.setValueAtTime(pk,t);g.gain.setTargetAtTime(0,t+dur,.08);
-  s.connect(lp);lp.connect(g);g.connect(MASTER);s.start(t,.02);s.stop(t+dur+.6);VOICES.push({g,start:t,end:t+dur+.6});}
+  if(best===null)return synthPluck(m,t,vel,dur);
+  const s=ac.createBufferSource();s.buffer=GTS[best].b;s.playbackRate.value=Math.pow(2,(m-best+(Math.random()-.5)*.02)/12);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200+3200*vel;lp.Q.value=.5; // plus doux quand on joue doucement
+  const g=ac.createGain(),pk=vel*GT_VOL*Math.max(1,Math.min(2.2,Math.pow(2,(m-48)/20)))*(Math.abs(t-ACC_T)<4?1.5:1);g.gain.setValueAtTime(pk,t);g.gain.setTargetAtTime(0,t+dur,.07);
+  s.connect(lp);lp.connect(g);g.connect(MASTER);s.start(t,GTS[best].o);s.stop(t+dur+.6);VOICES.push({g,start:t,end:t+dur+.6});}
+const GT_VOL=1; // les notes aiguës, naturellement plus faibles, sont un peu remontées
 // Notes détachées : chaque nouvelle note (ou nouvel accord) coupe le son de la précédente, avec un relâchement court.
 let VOICES=[];
-function cutAt(t){VOICES=VOICES.filter(v=>v.end>t);VOICES.forEach(v=>{if(v.start>=t)return;try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.012);}catch(e){}});VOICES=[];}
-// Son des notes : un synthé doux (attaque lente, sans imiter la guitare), juste pour entendre la hauteur
-function pluck(m,t,vel,dur,keep){
-  const ac=ctx();if(!ac)return;t=t||ac.currentTime;vel=vel||.55;dur=dur||1.6;
-  if(!keep)cutAt(t);
+function cutAt(t){VOICES=VOICES.filter(v=>v.end>t);VOICES.forEach(v=>{if(v.start>=t)return;try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.022);}catch(e){}});VOICES=[];}
+// une note seule (gammes, arpèges, manche) : coupe la précédente
+function pluck(m,t,vel,dur){const ac=ctx();if(!ac)return;t=t||ac.currentTime;cutAt(t);gtPluck(m,t,vel||.55,dur||1.6);}
+// secours si les sons ne sont pas chargés : un synthé doux
+function synthPluck(m,t,vel,dur){
+  const ac=ctx();if(!ac)return;
   const f=440*Math.pow(2,(m-69)/12),o1=ac.createOscillator(),o2=ac.createOscillator(),g2=ac.createGain();
   o1.type='triangle';o1.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.12;
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(1900,f*4);lp.Q.value=.3; // coupe-haut doux
@@ -450,7 +457,7 @@ function pluck(m,t,vel,dur,keep){
   o1.start(t);o2.start(t);o1.stop(t+dur+.7);o2.stop(t+dur+.7);
   VOICES.push({g,start:t,end:t+dur+.7});
 }
-function strum(midis,t,gap,up,vel,len){const ac=ctx();if(!ac)return;t=t||ac.currentTime+.02;gap=gap===undefined?.035:gap;cutAt(t);const o=[...midis].sort((a,b)=>a-b),v=(vel||.42)*(o.length>3?Math.sqrt(3/o.length):1);if(up)o.reverse();o.forEach((m,i)=>gtPluck(m,t+i*gap,v,len||2));}
+function strum(midis,t,gap,up,vel,len){const ac=ctx();if(!ac)return;t=t||ac.currentTime+.02;gap=gap===undefined?.035:gap;cutAt(t);const o=[...midis].sort((a,b)=>a-b),v=(vel||.42)*.78*(o.length>3?Math.sqrt(3/o.length):1);if(up)o.reverse();o.forEach((m,i)=>gtPluck(m,t+i*gap,v,len||2));}
 // ===== Accompagnement : pad, basse, batterie (sons de synthèse) =====
 let ACCV=[];
 function track(g,end){ACCV=ACCV.filter(v=>v.end>AC.currentTime);ACCV.push({g,end});}
@@ -1483,7 +1490,7 @@ const GAMES=[
     else if(grps.length<2||gv!=='*'){const inv=inG.map(f=>restName(f.n)).filter(Boolean);if(inG.length>1&&inv.length===inG.length)o+=opt('gInv','Renversement',[['*','Le plus proche']].concat(inv.map(n=>[n,n])),'*');}
     return o+opt('gOrd','Ordre',[['same','Rester dans la même tonalité'],['c','Monter d\'un demi-ton à chaque accord'],['q','Cycle des quartes'],['r','Au hasard']],'q')+opt('gLen','Durée',LENS,4)+opt('gKey','Tonalité de départ',KEYS.map((k,i)=>[i,k[0]]),0)
       +opt('gAcc','Accompagnement',ACCOPTS,['shell','enrichis','cordes1234'].includes(F.cid)?'swing2':'none')
-      +opt('gInst','Les accords joués par',[['orgue','L\'orgue (son tenu)'],['guitare','La guitare (1er temps de chaque mesure)'],['none','Personne : je les joue seul']],['shell','enrichis','cordes1234'].includes(F.cid)?'orgue':'guitare');},
+      +opt('gInst','Les accords joués par',[['orgue','L\'orgue (son tenu)'],['guitare','La guitare (1er temps de chaque mesure)'],['none','Personne : je les joue seul']],'guitare');},
   make:()=>{
     const F=chordFamily(val('gFam')),g=val('gGrp')||'*',iv=val('gInv')||'*';
     let fs=F.fs.filter(f=>(g==='*'||f.groupe===g)&&(iv==='*'||restName(f.n)===iv));
